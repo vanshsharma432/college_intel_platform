@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../firebase/auth.dart';
 import '../shared/role_dashboard.dart';
+import '../shared/opportunity_feed.dart';
 
 class FresherHome extends StatelessWidget {
   const FresherHome({
@@ -24,6 +25,7 @@ class FresherHome extends StatelessWidget {
       userEmail: userEmail,
       onSignOut: () => signOutUser(),
       sections: const [
+        OpportunityFeedCard(canUpvote: true),
         DashboardCard(
           title: 'Today\'s priorities',
           subtitle:

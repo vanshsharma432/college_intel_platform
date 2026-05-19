@@ -206,7 +206,6 @@ Stream<QuerySnapshot<Map<String, dynamic>>> watchModeratorRequests() {
       .collection('users')
       .where('requestedRole', isEqualTo: AppUserRole.moderator.value)
       .where('moderatorApprovalStatus', isEqualTo: 'pending')
-      .orderBy('createdAt', descending: true)
       .snapshots();
 }
 
@@ -247,17 +246,186 @@ Future<void> uploadOpportunity({
     'category': category,
     'deadline': Timestamp.fromDate(deadline),
     'createdBy': currentUser.uid,
-    'status': 'pending_verification',
+    'status': 'verified',
     'upvotes': 0,
+    'downvotes': 0,
+    'upvotedBy': <String>[],
+    'downvotedBy': <String>[],
+    'branch': null,
+    'urgency': 'medium',
+    'college': null,
+    'verificationsCount': 1,
+    'verifiedBy': [currentUser.uid],
     'timestamp': FieldValue.serverTimestamp(),
   });
 }
 
-Stream<QuerySnapshot<Map<String, dynamic>>> getActiveOpportunities() {
+Stream<QuerySnapshot<Map<String, dynamic>>> watchVerifiedOpportunities() {
   return FirebaseFirestore.instance
       .collection('opportunities')
       .where('status', isEqualTo: 'verified')
-      .where('deadline', isGreaterThan: Timestamp.now())
-      .orderBy('deadline', descending: false)
       .snapshots();
+}
+
+Future<void> upvoteOpportunity(String opportunityId) async {
+  final currentUser = FirebaseAuth.instance.currentUser;
+  if (currentUser == null) {
+    throw FirebaseAuthException(
+      code: 'not-authenticated',
+      message: 'You must be signed in to upvote opportunities.',
+    );
+  }
+
+  final document = FirebaseFirestore.instance
+      .collection('opportunities')
+      .doc(opportunityId);
+
+  await FirebaseFirestore.instance.runTransaction((transaction) async {
+    final snapshot = await transaction.get(document);
+    final data = snapshot.data();
+    if (data == null) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'not-found',
+        message: 'Opportunity not found.',
+      );
+    }
+
+    final upvotedBy = List<String>.from(data['upvotedBy'] as List? ?? const []);
+    final downvotedBy = List<String>.from(
+      data['downvotedBy'] as List? ?? const [],
+    );
+
+    // If already upvoted, remove the upvote (toggle off).
+    if (upvotedBy.contains(currentUser.uid)) {
+      transaction.update(document, {
+        'upvotes': FieldValue.increment(-1),
+        'upvotedBy': FieldValue.arrayRemove([currentUser.uid]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return;
+    }
+
+    // Otherwise add an upvote. If the user had downvoted before, remove that downvote.
+    final updates = <String, Object>{
+      'upvotes': FieldValue.increment(1),
+      'upvotedBy': FieldValue.arrayUnion([currentUser.uid]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    if (downvotedBy.contains(currentUser.uid)) {
+      updates['downvotes'] = FieldValue.increment(-1);
+      updates['downvotedBy'] = FieldValue.arrayRemove([currentUser.uid]);
+    }
+
+    transaction.update(document, updates);
+  });
+}
+
+Future<void> downvoteOpportunity(String opportunityId) async {
+  final currentUser = FirebaseAuth.instance.currentUser;
+  if (currentUser == null) {
+    throw FirebaseAuthException(
+      code: 'not-authenticated',
+      message: 'You must be signed in to downvote opportunities.',
+    );
+  }
+
+  final document = FirebaseFirestore.instance
+      .collection('opportunities')
+      .doc(opportunityId);
+
+  await FirebaseFirestore.instance.runTransaction((transaction) async {
+    final snapshot = await transaction.get(document);
+    final data = snapshot.data();
+    if (data == null) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'not-found',
+        message: 'Opportunity not found.',
+      );
+    }
+
+    final upvotedBy = List<String>.from(data['upvotedBy'] as List? ?? const []);
+    final downvotedBy = List<String>.from(
+      data['downvotedBy'] as List? ?? const [],
+    );
+
+    // If already downvoted, remove the downvote (toggle off).
+    if (downvotedBy.contains(currentUser.uid)) {
+      transaction.update(document, {
+        'downvotes': FieldValue.increment(-1),
+        'downvotedBy': FieldValue.arrayRemove([currentUser.uid]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return;
+    }
+
+    // Otherwise add a downvote. If the user had upvoted before, remove that upvote.
+    final updates = <String, Object>{
+      'downvotes': FieldValue.increment(1),
+      'downvotedBy': FieldValue.arrayUnion([currentUser.uid]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    if (upvotedBy.contains(currentUser.uid)) {
+      updates['upvotes'] = FieldValue.increment(-1);
+      updates['upvotedBy'] = FieldValue.arrayRemove([currentUser.uid]);
+    }
+
+    transaction.update(document, updates);
+  });
+}
+
+Future<void> verifyOpportunity(String opportunityId) async {
+  final currentUser = FirebaseAuth.instance.currentUser;
+  if (currentUser == null) {
+    throw FirebaseAuthException(
+      code: 'not-authenticated',
+      message: 'You must be signed in to verify opportunities.',
+    );
+  }
+
+  final document = FirebaseFirestore.instance
+      .collection('opportunities')
+      .doc(opportunityId);
+
+  await FirebaseFirestore.instance.runTransaction((transaction) async {
+    final snapshot = await transaction.get(document);
+    final data = snapshot.data();
+    if (data == null) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'not-found',
+        message: 'Opportunity not found.',
+      );
+    }
+
+      final verifiedBy = List<String>.from(data['verifiedBy'] as List? ?? const []);
+
+      // Toggle: if already verified by this user, remove their verification.
+      if (verifiedBy.contains(currentUser.uid)) {
+        transaction.update(document, {
+          'verificationsCount': FieldValue.increment(-1),
+          'verifiedBy': FieldValue.arrayRemove([currentUser.uid]),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        return;
+      }
+
+      // Otherwise add a verification and mark as verified.
+      transaction.update(document, {
+        'status': 'verified',
+        'verificationsCount': FieldValue.increment(1),
+        'verifiedBy': FieldValue.arrayUnion([currentUser.uid]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+  });
+}
+
+Future<void> deleteOpportunity(String opportunityId) async {
+  await FirebaseFirestore.instance
+      .collection('opportunities')
+      .doc(opportunityId)
+      .delete();
 }

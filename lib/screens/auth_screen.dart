@@ -412,35 +412,6 @@ class _AuthCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: ToggleButtons(
-                    isSelected: [isLoginMode, !isLoginMode],
-                    onPressed: (index) {
-                      if ((index == 0 && !isLoginMode) ||
-                          (index == 1 && isLoginMode)) {
-                        onToggleMode();
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(14),
-                    constraints: const BoxConstraints(minHeight: 46),
-                    fillColor: const Color(0xFF1A2B49),
-                    children: const [
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 18),
-                        child: Text('Log in'),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 18),
-                        child: Text('Register'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
             Text(
               isLoginMode ? 'Welcome back' : 'Create your account',
               style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
@@ -486,8 +457,10 @@ class _AuthCard extends StatelessWidget {
                 value: selectedRole,
                 decoration: const InputDecoration(
                   labelText: 'Select role',
-                  prefixIcon: Icon(Icons.badge_outlined),
+                  prefixIcon: Icon(Icons.badge_outlined),        
                 ),
+                borderRadius: BorderRadius.circular(16),
+              
                 items: const [
                   DropdownMenuItem(
                     value: AppUserRole.fresher,
@@ -599,8 +572,8 @@ class _AuthCard extends StatelessWidget {
               onPressed: isSubmitting ? null : onToggleMode,
               child: Text(
                 isLoginMode
-                    ? 'Need an account? Register here.'
-                    : 'Already registered? Switch to login.',
+                    ? 'Need an account? Register here'
+                    : 'Already registered? Switch to login',
               ),
             ),
           ],

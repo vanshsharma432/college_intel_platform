@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../firebase/auth.dart';
+import '../shared/opportunity_feed.dart';
 import '../shared/role_dashboard.dart';
 
 class ModeratorHome extends StatelessWidget {
@@ -25,21 +26,16 @@ class ModeratorHome extends StatelessWidget {
       userName: userName,
       userEmail: userEmail,
       onSignOut: () => signOutUser(),
-      sections: const [
+      sections: [
+        const OpportunityComposerCard(width: double.infinity),
+        const OpportunityFeedCard(canManage: true, canVerify: true, canVote: false, width: double.infinity),
         DashboardCard(
           title: 'Verification queue',
           subtitle:
               'Approved moderators can review pending moderator requests and promote trusted users.',
           child: _ModeratorQueue(),
-          width: 520,
-          accentColor: Color(0xFFFFB76B),
-        ),
-        DashboardCard(
-          title: 'Moderation tools',
-          subtitle: 'Use this panel to keep the platform clean and consistent.',
-          child: _ToolsList(),
-          width: 340,
-          accentColor: Color(0xFFFFB76B),
+          width: double.infinity,
+          accentColor: const Color(0xFFFFB76B),
         ),
       ],
     );
@@ -73,8 +69,17 @@ class _ModeratorQueue extends StatelessWidget {
           );
         }
 
+        final sortedDocs = [...docs]..sort((left, right) {
+          final leftTimestamp = left.data()['createdAt'] as Timestamp?;
+          final rightTimestamp = right.data()['createdAt'] as Timestamp?;
+
+          final leftMillis = leftTimestamp?.millisecondsSinceEpoch ?? 0;
+          final rightMillis = rightTimestamp?.millisecondsSinceEpoch ?? 0;
+          return rightMillis.compareTo(leftMillis);
+        });
+
         return Column(
-          children: docs.map((doc) {
+          children: sortedDocs.map((doc) {
             final data = doc.data();
             return Container(
               margin: const EdgeInsets.only(bottom: 12),

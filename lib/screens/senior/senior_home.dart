@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../firebase/auth.dart';
 import '../shared/role_dashboard.dart';
+import '../shared/opportunity_feed.dart';
 
 class SeniorHome extends StatelessWidget {
   const SeniorHome({
@@ -24,6 +25,8 @@ class SeniorHome extends StatelessWidget {
       userEmail: userEmail,
       onSignOut: () => signOutUser(),
       sections: const [
+        OpportunityComposerCard(),
+        OpportunityFeedCard(canManage: true, canVerify: true, canVote: false),
         DashboardCard(
           title: 'Contribution lane',
           subtitle:
