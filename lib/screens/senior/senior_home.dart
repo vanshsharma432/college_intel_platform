@@ -25,32 +25,8 @@ class SeniorHome extends StatelessWidget {
       userEmail: userEmail,
       onSignOut: () => signOutUser(),
       sections: const [
-        OpportunityComposerCard(),
-        OpportunityFeedCard(canManage: true, canVerify: true, canVote: false),
-        DashboardCard(
-          title: 'Contribution lane',
-          subtitle:
-              'Use the opportunity uploader to submit internships, club openings, events, and hidden campus tips.',
-          child: _BulletList(
-            items: [
-              'Branch-tagged uploads',
-              'Deadline-aware posts',
-              'Pending verification queue',
-            ],
-          ),
-        ),
-        DashboardCard(
-          title: 'Credibility layer',
-          subtitle:
-              'Higher-quality contributions improve trust and help the freshest intel rise to the top.',
-          child: _BulletList(
-            items: [
-              'Verified posts outrank noise',
-              'Community upvotes improve reach',
-              'Expired posts fall out automatically',
-            ],
-          ),
-        ),
+        OpportunityComposerCard(width: double.infinity),
+        OpportunityFeedCard(canManage: true, canVerify: true, canVote: false, width: double.infinity),
       ],
     );
   }

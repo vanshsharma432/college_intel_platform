@@ -246,7 +246,7 @@ class _HeroPanel extends StatelessWidget {
           const Text(
             'Verified college intelligence, routed by role.',
             style: TextStyle(
-              fontSize: 42,
+              fontSize: 38,
               height: 1.05,
               fontWeight: FontWeight.w800,
             ),

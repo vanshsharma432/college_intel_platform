@@ -15,6 +15,9 @@ import 'package:flutter/foundation.dart'
 /// );
 /// ```
 class DefaultFirebaseOptions {
+  static const firebaseAndroidApiKey = String.fromEnvironment('FIREBASE_ANDROID_API_KEY');
+  static const firebaseIOSApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
+  static const firebaseWebApiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;
@@ -47,7 +50,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAPr4on8rpN5l4bOL7uBNVlWAg0spMYqfs',
+    apiKey: firebaseWebApiKey,
     appId: '1:127228936992:web:e9e65f9df6cfd44e700d45',
     messagingSenderId: '127228936992',
     projectId: 'college-intelligence-platform',
@@ -57,7 +60,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyD_CeAcFpozp-BD1Rq6qVp86PmsZJzzaxg',
+    apiKey: firebaseAndroidApiKey,
     appId: '1:127228936992:android:22aa2237e756f687700d45',
     messagingSenderId: '127228936992',
     projectId: 'college-intelligence-platform',
@@ -65,7 +68,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBxpzoSKW-RUZiQbtQpFPsbi7ol1dnIT_c',
+    apiKey: firebaseIOSApiKey,
     appId: '1:127228936992:ios:a8f959f4bd480bb7700d45',
     messagingSenderId: '127228936992',
     projectId: 'college-intelligence-platform',

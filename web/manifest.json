@@ -1,6 +1,6 @@
 {
-    "name": "college_intel_platform",
-    "short_name": "college_intel_platform",
+    "name": "College Intelligence Platform",
+    "short_name": "College Intel",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

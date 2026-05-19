@@ -87,6 +87,7 @@ class CollegeIntelApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: surface,
+        fontFamily: "Nunito Sans",
         colorScheme: const ColorScheme.dark(
           surface: Color(0xFF101A30),
           primary: accent,

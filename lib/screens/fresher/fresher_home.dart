@@ -25,8 +25,9 @@ class FresherHome extends StatelessWidget {
       userEmail: userEmail,
       onSignOut: () => signOutUser(),
       sections: const [
-        OpportunityFeedCard(canUpvote: true),
+        OpportunityFeedCard(canUpvote: true, width: double.infinity),
         DashboardCard(
+          width: double.infinity,
           title: 'Today\'s priorities',
           subtitle:
               'Deadlines, club openings, and professor-specific tips tailored for new students.',
@@ -35,18 +36,6 @@ class FresherHome extends StatelessWidget {
               'First-year friendly opportunities',
               'Branch-specific updates',
               'Expiry-aware alerts',
-            ],
-          ),
-        ),
-        DashboardCard(
-          title: 'How verification works',
-          subtitle:
-              'Moderators verify the credibility of shared opportunities before they move into the verified feed.',
-          child: _BulletList(
-            items: [
-              'Only verified posts appear in your feed',
-              'Outdated items can be flagged',
-              'High-confidence intel stays pinned',
             ],
           ),
         ),
